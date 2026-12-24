@@ -813,6 +813,17 @@ a:hover {
     word-break: break-word;
 }
 
+/* Część długiego podglądu: przeglądarka układa tylko bloki widoczne na ekranie */
+.preview-block {
+    content-visibility: auto;
+}
+
+/* Blok przycina to, co z niego wystaje, więc musi być tak szeroki jak wiersz zrzutu */
+#previewHexContent .preview-block {
+    width: max-content;
+    min-width: 100%;
+}
+
 /* Podgląd z fontem Atari - Granatowe tło, font BIAŁY */
 .preview-content.use-atari-font,
 #previewTextContent.use-atari-font,

@@ -353,9 +353,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Render File Table
         renderFileTable();
-    }    function renderDirTree() {
+    }    function isHierarchicalDOS(dosType) {
+        return dosType === 'MyDOS' || dosType === 'SpartaDOS' ||
+            (typeof dosType === 'string' && dosType.startsWith('DOS II+/Ext'));
+    }
+
+    function renderDirTree() {
         const dirTreeCard = document.getElementById('dirTreeCard');
-        const supportsSubdirs = (diskManager.dosType === 'MyDOS' || diskManager.dosType === 'SpartaDOS');
+        const supportsSubdirs = isHierarchicalDOS(diskManager.dosType);
 
         if (!supportsSubdirs) {
             if (dirTreeCard) dirTreeCard.style.display = 'none';
@@ -372,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </li>
         `;
 
-        if (diskManager.dosType === 'MyDOS' || diskManager.dosType === 'SpartaDOS') {
+        if (supportsSubdirs) {
             const allFiles = diskManager.getFiles();
             function addSubdirs(files, parentEl, level = 0) {
                 files.filter(f => f.isDir && f.isValid).forEach(dir => {
@@ -585,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateToolbarButtonState() {
         const hasSelection = selectedFileObj !== null;
         const isDir = hasSelection && selectedFileObj.isDir === true;
-        const canCreateDir = diskManager.atr && (diskManager.dosType === 'MyDOS' || diskManager.dosType === 'SpartaDOS');
+        const canCreateDir = diskManager.atr && isHierarchicalDOS(diskManager.dosType);
         const isRO = diskManager.getDiskStats().isReadOnly === true;
 
         // Marks drive the bulk actions; a single click-selection still drives
@@ -657,7 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function getFormattedATRFilename() {
         if (!diskManager || !diskManager.atr) return 'SD_D2P.atr';
 
-        // 1. Density (2 chars: SD, MD, DD, QD)
+        // 1. Density (2 chars: SD, MD, DD, QD, 720K, CUSTOM)
         let densityCode = 'SD';
         const dType = diskManager.atr.densityType || '';
         if (dType === 'ED' || dType === 'MD') {
@@ -668,6 +673,8 @@ document.addEventListener('DOMContentLoaded', () => {
             densityCode = 'QD';
         } else if (dType === 'DSDD' || dType === '720K') {
             densityCode = '720K';
+        } else if (dType === 'CUSTOM') {
+            densityCode = 'CUSTOM';
         } else {
             densityCode = 'SD';
         }
@@ -676,7 +683,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let dosCode = 'D2P';
         const dosType = diskManager.dosType || '';
 
-        if (dosType.includes('DOS II+') || dosType.includes('D2P') || dosType === 'DOS2PLUS') {
+        if (dosType.includes('DOS II+/Ext') || dosType.includes('7.0') || dosType.startsWith('DOS2EXT')) {
+            dosCode = dosType.includes('D8:') ? 'D8' : 'D70';
+        } else if (dosType.includes('DOS II+') || dosType.includes('D2P') || dosType === 'DOS2PLUS') {
             dosCode = 'D2P';
         } else if (dosType.includes('LiteDOS') || dosType.includes('LTD') || dosType === 'LiteDOS-SE') {
             dosCode = 'LTD';
@@ -847,6 +856,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 newDiskDensity.value = 'SD';
             }
             newDiskDensity.disabled = false;
+        } else if (dosVal === 'DOS2EXT_D8') {
+            if (optSD) optSD.style.display = 'none';
+            if (optMD) optMD.style.display = 'none';
+            if (optDD) optDD.style.display = 'none';
+            if (optQD) optQD.style.display = 'none';
+            if (optDSDD) optDSDD.style.display = 'none';
+            newDiskDensity.value = 'CUSTOM';
+            newDiskDensity.disabled = false;
+            const secSizeEl = document.getElementById('newDiskSectorSize');
+            const secCountEl = document.getElementById('newDiskSectorCount');
+            const bootEl = document.getElementById('newDiskBootSectors');
+            if (secSizeEl) secSizeEl.value = '256';
+            if (secCountEl && (parseInt(secCountEl.value, 10) || 0) < 721) secCountEl.value = '4096';
+            if (bootEl) bootEl.value = '0';
         } else {
             if (optSD) optSD.style.display = 'block';
             if (optMD) optMD.style.display = 'block';
@@ -860,7 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // only exist for the standard densities.
         const isCustom = newDiskDensity.value === 'CUSTOM';
         if (chkInstallSystem) {
-            if (isCustom || dosVal === 'SpartaDOS' || dosVal === 'CPM' || dosVal === 'CPM1090') {
+            if (isCustom || dosVal === 'SpartaDOS' || dosVal === 'DOS2EXT' || dosVal === 'DOS2EXT_D8' || dosVal === 'CPM' || dosVal === 'CPM1090') {
                 chkInstallSystem.checked = false;
                 chkInstallSystem.disabled = true;
             } else {
@@ -920,8 +943,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     : (curDos.includes('MyDOS') ? 'MyDOS'
                     : (curDos.includes('Sparta') ? 'SpartaDOS'
                     : (curDos.includes('CP/M') || curDos.includes('CPM') ? (curDos.includes('1090') ? 'CPM1090' : 'CPM')
+                    : (curDos === 'DOS II+/Ext 7.0 (D8:)' ? 'DOS II+/Ext 7.0 (D8:)'
+                    : (curDos.includes('DOS II+/Ext') || curDos.includes('7.0') || curDos === 'DOS2EXT' ? 'DOS II+/Ext 7.0'
                     : (curDos.includes('DOS II+') || curDos === 'DOS2PLUS' ? 'DOS II+/D'
-                    : (curDos.includes('2.5') ? 'DOS2.5' : 'Atari DOS')))));
+                    : (curDos.includes('2.5') ? 'DOS2.5' : 'Atari DOS')))))));
                 diskManager.format(dosType);
                 clearMarks();
                 refreshUI();
@@ -1422,11 +1447,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             lineBytes.push(0x20); // space
 
-            // Sectors / Size (4 bytes)
+            // Sectors, padded to 4 characters; five digits from 10000 up
             const secVal = f.sectorCount !== undefined ? f.sectorCount : 0;
             const secStr = secVal.toString().padStart(4, ' ');
             const sBytes = ATASCII.stringToBytes(secStr, false);
-            for (let i = 0; i < 4; i++) lineBytes.push(sBytes[i] || 0x20);
+            for (let i = 0; i < sBytes.length; i++) lineBytes.push(sBytes[i]);
 
             lineBytes.push(0x9B); // EOL
 
@@ -1476,19 +1501,53 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------
     btnPreviewFile.addEventListener('click', () => openPreviewModal());
 
+    // Characters in one block of a long preview
+    const PREVIEW_BLOCK = 16384;
+
+    /**
+     * Puts text into a preview pane. A dump of a file of several megabytes takes
+     * tens of megabytes, and laying it all out at once freezes the browser for
+     * minutes, so longer texts are split into blocks. The style sheet has the
+     * browser lay out only those on screen; the whole text stays searchable.
+     * @param {HTMLElement} pane
+     * @param {string} text
+     */
+    function setPreviewText(pane, text) {
+        if (text.length <= 4 * PREVIEW_BLOCK) {
+            pane.textContent = text;
+            return;
+        }
+        const blocks = document.createDocumentFragment();
+        for (let from = 0, to; from < text.length; from = to) {
+            // A block ends with a line, unless the line goes on for too long
+            to = text.indexOf('\n', from + PREVIEW_BLOCK) + 1;
+            if (to === 0 || to > from + 2 * PREVIEW_BLOCK) to = Math.min(from + 2 * PREVIEW_BLOCK, text.length);
+            const part = text.slice(from, to);
+            const block = document.createElement('div');
+            block.className = 'preview-block';
+            block.textContent = part;
+            // Expected height, which keeps the scroll bar honest until the block is drawn
+            const lines = Math.max(part.split('\n').length - 1, Math.ceil(part.length / 110));
+            block.style.containIntrinsicHeight = `auto ${lines}lh`;
+            blocks.appendChild(block);
+        }
+        pane.replaceChildren(blocks);
+    }
+
+    /** Fills both tabs of the preview with the file, in the font in use. */
+    function renderPreview(rawBytes) {
+        setPreviewText(previewTextContent, isAtariFontActive
+            ? ATASCII.bytesToAtariFontString(rawBytes)
+            : ATASCII.bytesToString(rawBytes, true));
+        setPreviewText(previewHexContent, generateHexDump(rawBytes));
+    }
+
     function openPreviewModal() {
         if (!selectedFileObj || selectedFileObj.isDir) return;
         previewTitle.textContent = T(`Podgląd: {0}`, selectedFileObj.fullName);
 
         try {
-            const rawBytes = diskManager.readFile(selectedFileObj);
-
-            if (isAtariFontActive) {
-                previewTextContent.textContent = ATASCII.bytesToAtariFontString(rawBytes);
-            } else {
-                previewTextContent.textContent = ATASCII.bytesToString(rawBytes, true);
-            }
-            previewHexContent.textContent = generateHexDump(rawBytes);
+            renderPreview(diskManager.readFile(selectedFileObj));
 
             // Reset scroll positions to top (0, 0)
             previewTextContent.scrollTop = 0;
@@ -1559,13 +1618,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Re-render preview content with active font mapping
             if (selectedFileObj) {
                 try {
-                    const rawBytes = diskManager.readFile(selectedFileObj);
-                    if (isAtariFontActive) {
-                        previewTextContent.textContent = ATASCII.bytesToAtariFontString(rawBytes);
-                    } else {
-                        previewTextContent.textContent = ATASCII.bytesToString(rawBytes, true);
-                    }
-                    previewHexContent.textContent = generateHexDump(rawBytes);
+                    renderPreview(diskManager.readFile(selectedFileObj));
                 } catch (err) {}
             }
         });

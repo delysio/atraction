@@ -107,6 +107,12 @@ var EN_DICT = {
     "DOS II+/D obsługuje sektory 128 lub 256 bajtów.": "DOS II+/D supports 128 or 256-byte sectors.",
     "DOS II+/D obsługuje wyłącznie 720 lub 1040 sektorów.": "DOS II+/D only supports 720 or 1040 sectors.",
     "DOS II+/D wymaga 3 sektorów startowych.": "DOS II+/D requires 3 boot sectors.",
+    "DOS II+/Extended 7.0 obsługuje sektory 128 lub 256 bajtów.": "DOS II+/Extended 7.0 supports 128 or 256-byte sectors.",
+    "DOS II+/Extended 7.0 wymaga 3 sektorów startowych.": "DOS II+/Extended 7.0 requires 3 boot sectors.",
+    "DOS II+/Extended 7.0 wymaga co najmniej 707 sektorów.": "DOS II+/Extended 7.0 requires at least 707 sectors.",
+    "RAM-CART D8: wymaga 0 lub 3 sektorów startowych.": "RAM-CART D8: requires 0 or 3 boot sectors.",
+    "RAM-CART D8: wymaga co najmniej 721 sektorów.": "RAM-CART D8: requires at least 721 sectors.",
+    "RAM-CART D8: wymaga sektorów 256-bajtowych.": "RAM-CART D8: requires 256-byte sectors.",
     "Dysk 1040-sektorowy (ED) wymaga sektorów 128-bajtowych.": "A 1040-sector disk (ED) requires 128-byte sectors.",
     "Dysk pełny: brak wolnych sektorów.": "Disk full: no free sectors.",
     "Dysk pełny: wyczerpano bitmapę sektorów.": "Disk full: the sector bitmap is exhausted.",
@@ -198,7 +204,7 @@ var EN_DICT = {
     "Struktura Katalogów": "Directory Tree",
     "Dodaj plik z komputera": "Add a file from your computer",
     "Dodaj Plik": "Add File",
-    "Utwórz nowy podkatalog (MyDOS / SpartaDOS)": "Create a new subdirectory (MyDOS / SpartaDOS)",
+    "Utwórz nowy podkatalog (MyDOS / DOS II+/Ext 7.0 / SpartaDOS)": "Create a new subdirectory (MyDOS / DOS II+/Ext 7.0 / SpartaDOS)",
     "Nowy Katalog": "New Directory",
     "Eksportuj wybrany plik": "Export the selected file",
     "Pobierz Plik": "Extract File",
@@ -234,6 +240,8 @@ var EN_DICT = {
     "Atari DOS 2.0S (SD)": "Atari DOS 2.0S (SD)",
     "Atari DOS 2.5 (SD / MD)": "Atari DOS 2.5 (SD / MD)",
     "DOS II+/D (SD / MD / DD)": "DOS II+/D (SD / MD / DD)",
+    "DOS II+/Ext 7.0 (SD / MD / DD / QD / 16MB)": "DOS II+/Ext 7.0 (SD / MD / DD / QD / 16MB)",
+    "DOS II+/Ext 7.0 - RAM-CART D8: (1–16 MB)": "DOS II+/Ext 7.0 - RAM-CART D8: (1–16 MB)",
     "MyDOS 4.5x (SD / MD / DD / QD)": "MyDOS 4.5x (SD / MD / DD / QD)",
     "Sparta DOS (SD / MD / DD / QD)": "Sparta DOS (SD / MD / DD / QD)",
     "CP/M 2.2 (Indus GT - DD 180 KB)": "CP/M 2.2 (Indus GT - DD 180 KB)",
@@ -279,16 +287,16 @@ var EN_DICT = {
     "1. Wstęp i Przegląd Aplikacji": "1. Introduction and Application Overview",
     "<strong>ATRaction</strong> to zaawansowana aplikacja internetowa (Single Page Application) przeznaczona do tworzenia, odczytu, modyfikacji oraz analizy obrazów dyskietek elastycznych (formaty <code>.ATR</code> i <code>.XFD</code>) dla 8-bitowych komputerów Atari (seria 400/800, XL, XE). Całe przetwarzanie odbywa się lokalnie w przeglądarce za pomocą buforów binarnych <code>Uint8Array</code>, gwarantując prywatność i natychmiastowe działanie.":
         "<strong>ATRaction</strong> is an advanced web application (Single Page Application) for creating, reading, modifying and analyzing floppy disk images (<code>.ATR</code> and <code>.XFD</code> formats) for 8-bit Atari computers (400/800, XL, XE series). All processing happens locally in the browser using <code>Uint8Array</code> binary buffers, guaranteeing privacy and instant operation.",
-    "<strong>Obsługiwane systemy plików:</strong> Atari DOS 2.0S/2.0D, DOS 2.5, DOS II+/D, MyDOS 4.5x, SpartaDOS (SDFS), LiteDOS-SE oraz CP/M 2.2 (Indus GT i Atari 1090).":
-        "<strong>Supported file systems:</strong> Atari DOS 2.0S/2.0D, DOS 2.5, DOS II+/D, MyDOS 4.5x, SpartaDOS (SDFS), LiteDOS-SE and CP/M 2.2 (Indus GT and Atari 1090).",
+    "<strong>Obsługiwane systemy plików:</strong> Atari DOS 2.0S/2.0D, DOS 2.5, DOS II+/D, DOS II+/Extended 7.0 (w tym RAM-CART D8:), MyDOS 4.5x, SpartaDOS (SDFS), LiteDOS-SE oraz CP/M 2.2 (Indus GT i Atari 1090).":
+        "<strong>Supported file systems:</strong> Atari DOS 2.0S/2.0D, DOS 2.5, DOS II+/D, DOS II+/Extended 7.0 (including RAM-CART D8:), MyDOS 4.5x, SpartaDOS (SDFS), LiteDOS-SE and CP/M 2.2 (Indus GT and Atari 1090).",
     "<strong>Gęstości i formaty:</strong> SD (90 KB), MD/ED (130 KB), DD (180 KB), QD (368 KB), DS/QD (720 KB), <strong>geometria niestandardowa</strong> (dowolna liczba sektorów, sektory 128/256/512 B) oraz surowe obrazy <strong>XFD</strong>.":
         "<strong>Densities and formats:</strong> SD (90 KB), MD/ED (130 KB), DD (180 KB), QD (368 KB), DS/QD (720 KB), <strong>custom geometry</strong> (any sector count, 128/256/512 B sectors), and raw <strong>XFD</strong> images.",
     // innerHTML re-escapes "&" on read, so the key of a data-i18n-html element
     // must spell the ampersand as &amp; exactly like the browser hands it back.
     "<strong>Zarządzanie plikami:</strong> Dodawanie, usuwanie, zmiana nazwy (ATASCII 8.3 / CP/M), blokowanie (Lock/Unlock), atrybuty SDFS (A/H/P) oraz eksport na PC. Drag &amp; Drop plików <code>.ATR</code> oraz <code>.XFD</code>.":
         "<strong>File management:</strong> Adding, deleting, renaming (ATASCII 8.3 / CP/M), locking (Lock/Unlock), SDFS attributes (A/H/P) and exporting to PC. Drag &amp; Drop of <code>.ATR</code> and <code>.XFD</code> files.",
-    "<strong>Podkatalogi:</strong> Tworzenie i szybka nawigacja po drzewie podkatalogów (MyDOS, SpartaDOS).":
-        "<strong>Subdirectories:</strong> Creating and quickly navigating the subdirectory tree (MyDOS, SpartaDOS).",
+    "<strong>Podkatalogi:</strong> Tworzenie i szybka nawigacja po drzewie podkatalogów (MyDOS, DOS II+/Extended 7.0, SpartaDOS).":
+        "<strong>Subdirectories:</strong> Creating and quickly navigating the subdirectory tree (MyDOS, DOS II+/Extended 7.0, SpartaDOS).",
     "<strong>Tryb Read-Only:</strong> Automatyczna walidacja alokacji chroniąca uszkodzone obrazy przed nadpisaniem.":
         "<strong>Read-Only mode:</strong> Automatic allocation validation protecting corrupted images from being overwritten.",
     "2. Obsługiwane Systemy Plików": "2. Supported File Systems",
@@ -300,6 +308,8 @@ var EN_DICT = {
     "nie": "no",
     "tak": "yes",
     "wyłącznie 720×128 (SD) lub 1040×128 (MD)": "720×128 (SD) or 1040×128 (MD) only",
+    "od 707 sektorów, 128 lub 256 B": "from 707 sectors, 128 or 256 B",
+    "RAM-CART 1–16 MB (256 B, bank 0: loader)": "RAM-CART 1–16 MB (256 B, bank 0: loader)",
     "od 720 sektorów, 128 lub 256 B": "from 720 sectors, 128 or 256 B",
     "tak (64 pozycje / katalog)": "yes (64 entries / directory)",
     "od 16 sektorów, 128 / 256 / <strong>512 B</strong>": "from 16 sectors, 128 / 256 / <strong>512 B</strong>",
@@ -309,6 +319,8 @@ var EN_DICT = {
     "64–1068 sektorów, wyłącznie 256 B": "64–1068 sectors, 256 B only",
     "<strong>Atari DOS 2.0S</strong> był dystrybuowany wyłącznie na dyskietkach SD, a <strong>DOS 2.5</strong> dodatkowo na MD (1040 sektorów, 130 KB) – nigdy na DD, QD ani 720K. Okno tworzenia dysku wymusza te ograniczenia, ukrywając niedostępne gęstości w rozwijanej liście. Sektory startowe oraz pliki <code>DOS.SYS</code>/<code>DUP.SYS</code> instalowane przy tworzeniu nowego dysku są bajt w bajt identyczne z oryginalnymi obrazami Atari DOS – dla DOS 2.5 wariant MD ma inny plik <code>DOS.SYS</code> niż wariant SD (różnica w osadzonej tabeli geometrii dysku), dlatego aplikacja instaluje odpowiedni zestaw zależnie od wybranej gęstości.":
         "<strong>Atari DOS 2.0S</strong> was only ever distributed on SD diskettes, and <strong>DOS 2.5</strong> additionally on MD (1040 sectors, 130 KB) – never on DD, QD or 720K. The disk creation window enforces these limits by hiding the unavailable densities in the dropdown list. The boot sectors and the <code>DOS.SYS</code>/<code>DUP.SYS</code> files installed when creating a new disk are byte-for-byte identical to original Atari DOS images – for DOS 2.5 the MD variant has a different <code>DOS.SYS</code> file than the SD variant (a difference in an embedded disk-geometry table), so the application installs the matching set depending on the chosen density.",
+    "<strong>DOS II+/Extended 7.0 (v1.5)</strong> wykorzystuje rozszerzoną strukturę katalogów i podkatalogów MyDOS na wolumenach 707–65 535 sektorów (128 lub 256 B). W przeciwieństwie do MyDOS 4.5x rezerwuje sektor 720 (gdy istnieje w geometrii) i dla dysków 128 B przydziela nieparzystą liczbę sektorów VTOC (<code>P = 2C - 3</code>, min. 5). Wariant <strong>RAM-CART D8:</strong> (1–16 MB, 256 B) rezerwuje ponadto sektory 1–64 (bank 0) na loader.":
+        "<strong>DOS II+/Extended 7.0 (v1.5)</strong> uses the extended MyDOS directory and subdirectory structure on 707–65,535 sector volumes (128 or 256 B). Unlike MyDOS 4.5x, it permanently reserves sector 720 (when present in the geometry) and allocates an odd number of VTOC sectors on 128 B disks (<code>P = 2C - 3</code>, min. 5). The <strong>RAM-CART D8:</strong> variant (1–16 MB, 256 B) additionally reserves sectors 1–64 (bank 0) for the loader.",
     "<strong>LiteDOS-SE</strong> rozpoznawany jest w dwóch odmianach: klasycznej (bity 7–6 bajtu ID sektora 360 równe <code>01</code>, bitmapa od offsetu <code>$0A</code>) oraz nowszej 2.x (bity <code>10</code>, sygnatura tekstowa <code>LiteDOS(c)MrA</code>, bitmapa 512-bitowa od <code>$20</code>). Miejsce zajmowane przez samo jądro DOS-u – w LiteDOS nie ma pliku DOS.SYS – jest rozpoznawane jako obszar systemowy i nie jest zgłaszane jako zagubione sektory.":
         "<strong>LiteDOS-SE</strong> is recognized in two variants: the classic one (bits 7–6 of sector 360's ID byte equal to <code>01</code>, bitmap starting at offset <code>$0A</code>) and the newer 2.x one (bits <code>10</code>, text signature <code>LiteDOS(c)MrA</code>, 512-bit bitmap starting at <code>$20</code>). The space taken by the DOS kernel itself – LiteDOS has no DOS.SYS file – is recognized as a system area and is not reported as lost sectors.",
     "<strong>CP/M 2.2</strong> dla stacji Indus GT przechowuje wszystkie bajty w postaci zanegowanej (XOR <code>$FF</code>). Katalog (64 pozycje) zajmuje sektory 37–44, dane są przydzielane blokami po 1 KB. Format zapisuje jedynie liczbę 128-bajtowych rekordów, więc odczytany rozmiar pliku jest zaokrąglany w górę do wielokrotności 128 bajtów.":
@@ -337,8 +349,8 @@ var EN_DICT = {
     "4. Instrukcje Krok po Kroku (Tutoriale)": "4. Step-by-Step Instructions (Tutorials)",
     "Tworzenie Nowego Obrazu ATR / XFD": "Creating a New ATR / XFD Image",
     "Kliknij przycisk <strong>Nowy Dysk</strong> na górnym pasku nawigacyjnym.": "Click the <strong>New Disk</strong> button on the top toolbar.",
-    "Wybierz system plików (<em>Atari DOS 2.0S</em>, <em>Atari DOS 2.5</em>, <em>DOS II+/D</em>, <em>MyDOS 4.5x</em>, <em>SpartaDOS</em>, <em>CP/M 2.2</em> lub <em>Brak – dysk niesformatowany</em>).":
-        "Choose the file system (<em>Atari DOS 2.0S</em>, <em>Atari DOS 2.5</em>, <em>DOS II+/D</em>, <em>MyDOS 4.5x</em>, <em>SpartaDOS</em>, <em>CP/M 2.2</em>, or <em>None – unformatted disk</em>).",
+    "Wybierz system plików (<em>Atari DOS 2.0S</em>, <em>Atari DOS 2.5</em>, <em>DOS II+/D</em>, <em>DOS II+/Ext 7.0</em>, <em>MyDOS 4.5x</em>, <em>SpartaDOS</em>, <em>CP/M 2.2</em> lub <em>Brak – dysk niesformatowany</em>).":
+        "Choose the file system (<em>Atari DOS 2.0S</em>, <em>Atari DOS 2.5</em>, <em>DOS II+/D</em>, <em>DOS II+/Ext 7.0</em>, <em>MyDOS 4.5x</em>, <em>SpartaDOS</em>, <em>CP/M 2.2</em>, or <em>None – unformatted disk</em>).",
     "Wskaż gęstość dysku. Lista dostosowuje się do wybranego systemu – np. <em>Atari DOS 2.0S</em> oferuje wyłącznie SD, <em>Atari DOS 2.5</em> wyłącznie SD i MD, a DOS II+/D nie oferuje QD ani 720 KB.":
         "Pick the disk density. The list adapts to the chosen system – e.g. <em>Atari DOS 2.0S</em> offers only SD, <em>Atari DOS 2.5</em> only SD and MD, and DOS II+/D does not offer QD or 720 KB.",
     "Zaznacz opcję instalacji plików systemowych DOS (dostępna dla obu wersji Atari DOS i dla MyDOS) i zatwierdź przyciskiem <strong>Utwórz Dysk</strong>.":
@@ -378,9 +390,9 @@ var EN_DICT = {
         "<strong>Deleting:</strong> Click a file or an empty subdirectory and use <strong>Delete</strong>. Like renaming, it applies only to the entry picked by click – there is no bulk deletion.",
     "<strong>Eksport:</strong> <strong>Pobierz Plik</strong> zapisuje na dysku komputera pojedynczy plik wskazany kliknięciem. <strong>Pobierz ZIP</strong> pakuje do jednego archiwum wszystko, co odhaczono polami wyboru – odhaczony katalog trafia tam wraz z całą zawartością. <strong>Zapisz Dysk</strong> pobiera cały zmodyfikowany obraz.":
         "<strong>Export:</strong> <strong>Extract File</strong> saves the single file picked by click to your computer. <strong>Download ZIP</strong> packs everything checked into one archive – a checked directory goes in with all of its contents. <strong>Save Disk</strong> downloads the whole modified image.",
-    "Praca z Podkatalogami (MyDOS / SpartaDOS)": "Working with Subdirectories (MyDOS / SpartaDOS)",
-    "Na dyskach sformatowanych w MyDOS lub SpartaDOS kliknij <strong>Nowy Katalog</strong> i podaj nazwę.":
-        "On disks formatted as MyDOS or SpartaDOS, click <strong>New Directory</strong> and enter a name.",
+    "Praca z Podkatalogami (MyDOS / DOS II+/Ext 7.0 / SpartaDOS)": "Working with Subdirectories (MyDOS / DOS II+/Ext 7.0 / SpartaDOS)",
+    "Na dyskach sformatowanych w MyDOS, DOS II+/Extended 7.0 lub SpartaDOS kliknij <strong>Nowy Katalog</strong> i podaj nazwę.":
+        "On disks formatted as MyDOS, DOS II+/Extended 7.0 or SpartaDOS, click <strong>New Directory</strong> and enter a name.",
     "Aby wejść do katalogu, kliknij dwukrotnie na wiersz w tabeli lub skorzystaj z <strong>Drzewa Katalogów</strong> w panelu bocznym.":
         "To enter a directory, double-click its row in the table or use the <strong>Directory Tree</strong> in the sidebar.",
     "Powrót do katalogu głównego następuje po kliknięciu <code>[ROOT]</code> w drzewie katalogów.":
@@ -415,6 +427,9 @@ var EN_DICT = {
     "<strong>Mr Atari</strong> – system <strong>LiteDOS-SE</strong>": "<strong>Mr Atari</strong> – the <strong>LiteDOS-SE</strong> system",
     "Obsługa LiteDOS – klastrowa mapa alokacji, geometria obszaru VTOC i katalogu oraz format wpisów – opiera się na sekcji technicznej instrukcji użytkownika LiteDOS-SE.":
         "LiteDOS support – the cluster allocation map, the VTOC and directory area geometry, and the entry format – is based on the technical section of the LiteDOS-SE user manual.",
+    "<strong>Marcin Prusisz</strong> – system <strong>DOS II+/Extended 7.0</strong>": "<strong>Marcin Prusisz</strong> – the <strong>DOS II+/Extended 7.0</strong> system",
+    "Obsługa DOS II+/Extended 7.0 – geometria bitmapy VTOC (w tym nieparzysta liczba sektorów VTOC dla 128 B), rezerwacja sektora 720 oraz obsługa wolumenów RAM-CART D8: – opiera się na specyfikacji technicznej z oficjalnej instrukcji użytkownika <em>DOS II+/Extended 7.0 (Wydanie 1.5, 2026)</em>.":
+        "DOS II+/Extended 7.0 support – VTOC bitmap geometry (including odd VTOC sector counts on 128 B volumes), reservation of sector 720, and RAM-CART D8: volume handling – is based on the technical specification in the official <em>DOS II+/Extended 7.0 (v1.5, 2026)</em> User Manual.",
     "8. Licencja": "8. License",
     "ATRaction jest wolnym oprogramowaniem na licencji <strong>GNU General Public License w wersji 2 lub dowolnej późniejszej</strong> (<a href=\"LICENSE.txt\" target=\"_blank\" rel=\"noopener\" style=\"color: var(--color-primary);\">GPL-2.0-or-later</a>). Program rozpowszechniany jest w nadziei, że okaże się przydatny, ale <em>bez jakiejkolwiek gwarancji</em>.":
         "ATRaction is free software under the <strong>GNU General Public License, version 2 or any later version</strong> (<a href=\"LICENSE.txt\" target=\"_blank\" rel=\"noopener\" style=\"color: var(--color-primary);\">GPL-2.0-or-later</a>). It is distributed in the hope that it will be useful, but <em>without any warranty</em>.",

@@ -52,21 +52,102 @@ if (typeof T === 'undefined') {
 class MyDOS {
     /**
      * @param {ATRImage} atr Image instance
+     * @param {'mydos'|'dos70'|'dos70_d8'} [variant=null] Optional explicit volume variant
      */
-    constructor(atr) {
+    constructor(atr, variant = null) {
         this.atr = atr;
-        this.dosType = 'MyDOS';
+        this.variant = variant || MyDOS.detectVariant(atr) || 'mydos';
+        this.isDos70 = (this.variant === 'dos70' || this.variant === 'dos70_d8');
+        this.isRamCartD8 = (this.variant === 'dos70_d8');
+        this.dosType = this.isRamCartD8
+            ? 'DOS II+/Ext 7.0 (D8:)'
+            : (this.isDos70 ? 'DOS II+/Ext 7.0' : 'MyDOS');
         this.initVTOC();
         this.validate();
+    }
+
+    /**
+     * Detects whether an ATR image matches DOS II+/Extended 7.0 (FORMAT.XEX
+     * MyDOS volumes or RCFMT70.XEX RAM-CART D8: volumes), or returns null.
+     *
+     * DOS II+/Extended 7.0 (v1.5) differences from classic MyDOS 4.5x:
+     *  - On 128 B sectors: VTOC has odd page count P = 2*C - 3 (min 5, C >= 4).
+     *  - On 256 B sectors: VTOC has P = C - 2 (min 2, C >= 4).
+     *  - Sector 720 is always reserved when N >= 720.
+     *  - On RAM-CART D8: (256 B): bank 0 (sectors 1..64) is reserved for loader,
+     *    giving available sectors F = N - 64 - P - 8 - I(N >= 720).
+     *
+     * @param {ATRImage} atr
+     * @returns {'dos70'|'dos70_d8'|null}
+     */
+    static detectVariant(atr) {
+        if (!atr || atr.sectorCount < 368) return null;
+        const N = atr.sectorCount;
+        const S = atr.getSectorSize(360);
+        if (S !== 128 && S !== 256) return null;
+
+        let sec360;
+        try {
+            sec360 = atr.readSector(360);
+        } catch (e) {
+            return null;
+        }
+        const C = sec360[0];
+        if (C < 4 || N < 707) return null;
+        const totSectors = sec360[1] | (sec360[2] << 8);
+        const has720 = (N >= 720) ? 1 : 0;
+
+        // Check RAM-CART D8: first (256 B sectors, bank 0 = 64 sectors reserved)
+        if (S === 256) {
+            const pD8 = C - 2;
+            if (pD8 >= 2 && (360 - (pD8 - 1)) > 64 && (10 + (N >> 3)) < (pD8 * 256)) {
+                const expectedD8 = N - 64 - pD8 - 8 - has720;
+                if (totSectors === expectedD8) return 'dos70_d8';
+            }
+        }
+
+        // Check standard DOS II+/Extended 7.0 volume initialized by FORMAT.XEX
+        const p70 = (S === 128) ? (2 * C - 3) : (C - 2);
+        const minP = (S === 128) ? 5 : 2;
+        if (p70 >= minP && (360 - (p70 - 1)) > 3 && (10 + (N >> 3)) < (p70 * S)) {
+            const expected70 = N - p70 - 11 - has720;
+            if (totSectors === expected70) return 'dos70';
+        }
+
+        return null;
     }
 
     /**
      * Computes the VTOC geometry for a disk of the given size
      * @param {number} sectorCount
      * @param {number} sectorSize 128 or 256
-     * @returns {{units: number, unitsPerSector: number, vtocSectorCount: number, vtocByte: number}}
+     * @param {'mydos'|'dos70'|'dos70_d8'} [variant='mydos']
+     * @returns {{pages: number, unitsPerSector: number, vtocSectorCount: number, vtocByte: number, bitmapBytes: number}}
      */
-    static vtocGeometry(sectorCount, sectorSize) {
+    static vtocGeometry(sectorCount, sectorSize, variant = 'mydos') {
+        if (variant === 'dos70' || variant === 'dos70_d8') {
+            const p0 = Math.max(1, Math.ceil((sectorCount + 1 + 80) / (8 * sectorSize)));
+            if (sectorSize === 128) {
+                let pages = Math.max(5, p0);
+                if (pages % 2 === 0) pages++;
+                return {
+                    pages: pages,
+                    unitsPerSector: 1,
+                    vtocSectorCount: pages,
+                    vtocByte: (pages + 3) / 2,
+                    bitmapBytes: pages * 128
+                };
+            }
+            const pages = Math.max(2, p0);
+            return {
+                pages: pages,
+                unitsPerSector: 2,
+                vtocSectorCount: pages,
+                vtocByte: pages + 2,
+                bitmapBytes: pages * 256
+            };
+        }
+
         //   the first VTOC sector holds 118 bytes (944 sector bits); beyond that
         //   the VTOC grows in 256-byte pages - which is two paired sectors in
         //   single density and one sector in double density.
@@ -105,12 +186,23 @@ class MyDOS {
         this.freeSectors = vtoc[3] | (vtoc[4] << 8);
         this.sectorSize = this.atr.getSectorSize(360);
 
-        // the number of 256-byte pages comes from byte 0, and the bitmap is one
-        // contiguous byte stream spread over sectors 360, 359, 358...
-        const pages = this.vtocByte >= 2 ? this.vtocByte - 2 : 0;
-        this.vtocPages = pages;
-        this.bitmapBytes = pages ? 256 * pages : this.sectorSize;
-        this.vtocSectorCount = pages ? Math.ceil(this.bitmapBytes / this.sectorSize) : 1;
+        if (this.isDos70) {
+            if (this.sectorSize === 128) {
+                this.vtocSectorCount = this.vtocByte >= 4 ? (2 * this.vtocByte - 3) : 1;
+                this.bitmapBytes = this.vtocSectorCount * 128;
+            } else {
+                this.vtocSectorCount = this.vtocByte >= 3 ? (this.vtocByte - 2) : 1;
+                this.bitmapBytes = this.vtocSectorCount * 256;
+            }
+            this.vtocPages = this.vtocSectorCount;
+        } else {
+            // the number of 256-byte pages comes from byte 0, and the bitmap is one
+            // contiguous byte stream spread over sectors 360, 359, 358...
+            const pages = this.vtocByte >= 2 ? this.vtocByte - 2 : 0;
+            this.vtocPages = pages;
+            this.bitmapBytes = pages ? 256 * pages : this.sectorSize;
+            this.vtocSectorCount = pages ? Math.ceil(this.bitmapBytes / this.sectorSize) : 1;
+        }
         this.firstVtocSector = 360 - (this.vtocSectorCount - 1);
 
         // Disks above 943 sectors cannot address every sector through the
@@ -140,11 +232,13 @@ class MyDOS {
     }
 
     /**
-     * True when the sector holds VTOC or root directory data
+     * True when the sector holds boot/loader, VTOC, root directory or reserved sectors
      * @param {number} sector
      * @returns {boolean}
      */
     isSystemSector(sector) {
+        if (this.isRamCartD8 && sector >= 1 && sector <= 64) return true;
+        if (this.isDos70 && sector === 720 && this.atr.sectorCount >= 720) return true;
         return (sector >= this.firstVtocSector && sector <= 368);
     }
 
@@ -154,8 +248,10 @@ class MyDOS {
         this.validationWarning = null;
 
         const usedSectors = new Set();
-        for (let s = 1; s <= 3; s++) usedSectors.add(s);
+        const bootLimit = this.isRamCartD8 ? 64 : 3;
+        for (let s = 1; s <= bootLimit; s++) usedSectors.add(s);
         for (let s = this.firstVtocSector; s <= 368; s++) usedSectors.add(s);
+        if (this.isDos70 && this.atr.sectorCount >= 720) usedSectors.add(720);
 
         const collectFiles = (fileList) => {
             for (const file of fileList) {
@@ -179,7 +275,7 @@ class MyDOS {
         let freeInBitmap = 0, usedMarkedFree = 0, freeMarkedAllocated = 0;
         const limitSec = this.atr.sectorCount;
         for (let s = 1; s <= limitSec; s++) {
-            if (s <= 3 || this.isSystemSector(s)) continue;
+            if (s <= bootLimit || this.isSystemSector(s)) continue;
             const isFree = this.isSectorFree(s);
             if (isFree) freeInBitmap++;
             const isUsed = usedSectors.has(s);
@@ -256,7 +352,8 @@ class MyDOS {
      * @returns {number} Allocated sector or 0 if full
      */
     allocateSector() {
-        for (let s = 4; s <= this.atr.sectorCount; s++) {
+        const startSec = this.isRamCartD8 ? 65 : 4;
+        for (let s = startSec; s <= this.atr.sectorCount; s++) {
             if (!this.isSystemSector(s) && this.isSectorFree(s)) {
                 this.setSectorFree(s, false);
                 return s;
@@ -566,7 +663,8 @@ class MyDOS {
         // A MyDOS subdirectory is a run of 8 consecutive sectors: the directory
         // entry stores only the first sector, so the block must not be split.
         let runStart = 0;
-        for (let s = 4; s + 7 <= this.atr.sectorCount; s++) {
+        const firstData = this.isRamCartD8 ? 65 : 4;
+        for (let s = firstData; s + 7 <= this.atr.sectorCount; s++) {
             let fits = true;
             for (let i = 0; i < 8; i++) {
                 if (this.isSystemSector(s + i) || !this.isSectorFree(s + i)) { fits = false; break; }
@@ -589,7 +687,7 @@ class MyDOS {
         }
 
         const secData = this.atr.readSector(targetSector);
-        secData[targetOff] = 0x52; // Subdirectory flag in MyDOS ($52 = in-use | subdir | DOS 2.0)
+        secData[targetOff] = 0x10; // Subdirectory flag in MyDOS / DOS II+/Ext 7.0 ($10 = kFlagSubDir)
         secData[targetOff + 1] = 8 & 0xFF; // Sector count = 8
         secData[targetOff + 2] = 0;
         secData[targetOff + 3] = allocatedSectors[0] & 0xFF; // First sector
@@ -819,13 +917,16 @@ class MyDOS {
     }
 
     /**
-     * Formats disk under MyDOS (supports SD, ED, DD, and QD 368K / 1440 sectors)
-     * @param {ATRImage} atr 
+     * Formats disk under MyDOS or DOS II+/Extended 7.0 (including RAM-CART D8:)
+     * @param {ATRImage} atr
+     * @param {'mydos'|'dos70'|'dos70_d8'} [variant='mydos']
      */
-    static formatDisk(atr) {
+    static formatDisk(atr, variant = 'mydos') {
+        const isDos70 = (variant === 'dos70' || variant === 'dos70_d8');
+        const isD8 = (variant === 'dos70_d8');
         const sectorCount = atr.sectorCount;
         const secSize = atr.getSectorSize(360);
-        const geom = MyDOS.vtocGeometry(sectorCount, secSize);
+        const geom = MyDOS.vtocGeometry(sectorCount, secSize, variant);
         const firstVtocSector = 360 - (geom.vtocSectorCount - 1);
 
         // Clear dir sectors (361..368)
@@ -846,21 +947,26 @@ class MyDOS {
             vtocSectors[idx][byteIndex % secSize] |= value;
         };
 
-        // Usable data sectors: everything except the 3 boot sectors,
-        // the VTOC sectors and the 8 directory sectors.
-        const availSectors = sectorCount - 3 - 8 - geom.vtocSectorCount;
+        // Usable data sectors: everything except boot/loader, VTOC, root directory,
+        // and sector 720 (when reserved under DOS II+/Extended 7.0).
+        const reservedLeading = isD8 ? 64 : 3;
+        const reserved720 = (isDos70 && sectorCount >= 720) ? 1 : 0;
+        const availSectors = sectorCount - reservedLeading - 8 - geom.vtocSectorCount - reserved720;
 
         const vtoc = vtocSectors[0];
         vtoc[0] = geom.vtocByte;
-        // MyDOS stores the total *data* sectors (usable sectors) in bytes 1-2, not the physical count.
+        // Total *data* sectors (usable sectors) in bytes 1-2, not the physical count.
         vtoc[1] = availSectors & 0xFF;
         vtoc[2] = (availSectors >> 8) & 0xFF;
         vtoc[3] = availSectors & 0xFF;
         vtoc[4] = (availSectors >> 8) & 0xFF;
 
-        // Mark every data sector free (bit = 1); boot, VTOC and directory stay 0.
-        for (let s = 4; s <= sectorCount; s++) {
+        // Mark every data sector free (bit = 1); boot/loader, VTOC, directory and
+        // reserved sector 720 stay 0.
+        const firstDataSector = reservedLeading + 1;
+        for (let s = firstDataSector; s <= sectorCount; s++) {
             if (s >= firstVtocSector && s <= 368) continue;
+            if (isDos70 && s === 720) continue;
             streamByte(10 + (s >> 3), 0x80 >> (s & 7));
         }
 
@@ -868,6 +974,6 @@ class MyDOS {
             atr.writeSector(360 - i, vtocSectors[i]);
         }
 
-        return new MyDOS(atr);
+        return new MyDOS(atr, variant);
     }
 }

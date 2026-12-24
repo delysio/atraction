@@ -134,8 +134,18 @@ class DiskManager {
             } catch (e) { }
         }
 
-        // Check MyDOS / DOS 2 VTOC Sector 360 FIRST
+        // Check MyDOS / DOS II+/Extended 7.0 / DOS 2 VTOC Sector 360 FIRST
         if (sec360) {
+            const dos70Variant = (typeof MyDOS !== 'undefined' && MyDOS.detectVariant)
+                ? MyDOS.detectVariant(this.atr)
+                : null;
+            if (dos70Variant === 'dos70' || dos70Variant === 'dos70_d8') {
+                this.dos = new MyDOS(this.atr, dos70Variant);
+                this.dosType = this.dos.dosType;
+                if (this.dos && this.dos.validate) this.dos.validate();
+                return;
+            }
+
             const vtocByte = sec360[0];
             const totSectors = sec360[1] | (sec360[2] << 8);
 
@@ -418,6 +428,22 @@ class DiskManager {
                 }
                 return null;
 
+            case 'DOS2EXT':
+            case 'DOS II+/Ext 7.0':
+            case 'DOS II+/Extended 7.0':
+                // DOS II+/Extended 7.0 (FORMAT.XEX): 707..65535 sectors, 128 or 256 B
+                if (bootSectorCount !== 3) return T('DOS II+/Extended 7.0 wymaga 3 sektorów startowych.');
+                if (sectorSize !== 128 && sectorSize !== 256) return T('DOS II+/Extended 7.0 obsługuje sektory 128 lub 256 bajtów.');
+                if (sectorCount < 707) return T('DOS II+/Extended 7.0 wymaga co najmniej 707 sektorów.');
+                return null;
+
+            case 'DOS2EXT_D8':
+            case 'DOS II+/Ext 7.0 (D8:)':
+                if (sectorSize !== 256) return T('RAM-CART D8: wymaga sektorów 256-bajtowych.');
+                if (bootSectorCount !== 0 && bootSectorCount !== 3) return T('RAM-CART D8: wymaga 0 lub 3 sektorów startowych.');
+                if (sectorCount < 721) return T('RAM-CART D8: wymaga co najmniej 721 sektorów.');
+                return null;
+
             case 'Atari DOS':
             case 'DOS2':
             case 'DOS20':
@@ -562,6 +588,12 @@ class DiskManager {
                     this.importFile('DOS.SYS', dosSysBytes);
                 }
             }
+        } else if (dosType === 'DOS2EXT' || dosType === 'DOS II+/Ext 7.0' || dosType === 'DOS II+/Extended 7.0') {
+            this.dos = MyDOS.formatDisk(this.atr, 'dos70');
+            this.dosType = this.dos.dosType;
+        } else if (dosType === 'DOS2EXT_D8' || dosType === 'DOS II+/Ext 7.0 (D8:)') {
+            this.dos = MyDOS.formatDisk(this.atr, 'dos70_d8');
+            this.dosType = this.dos.dosType;
         } else if (dosType === 'MyDOS') {
             this.dos = MyDOS.formatDisk(this.atr);
             this.dosType = 'MyDOS';
@@ -663,6 +695,12 @@ class DiskManager {
         if (dosType === 'SpartaDOS' || dosType === 'Sparta DOS') {
             this.dos = SpartaDOS.formatDisk(this.atr);
             this.dosType = 'SpartaDOS';
+        } else if (dosType === 'DOS2EXT' || dosType === 'DOS II+/Ext 7.0' || dosType === 'DOS II+/Extended 7.0') {
+            this.dos = MyDOS.formatDisk(this.atr, 'dos70');
+            this.dosType = this.dos.dosType;
+        } else if (dosType === 'DOS2EXT_D8' || dosType === 'DOS II+/Ext 7.0 (D8:)') {
+            this.dos = MyDOS.formatDisk(this.atr, 'dos70_d8');
+            this.dosType = this.dos.dosType;
         } else if (dosType === 'MyDOS') {
             this.dos = MyDOS.formatDisk(this.atr);
             this.dosType = 'MyDOS';
@@ -733,10 +771,11 @@ class DiskManager {
             hasSizeMismatch = true;
         }
 
-        // MyDOS and SpartaDOS address any geometry up to 65535 sectors by design,
-        // so a sector count outside the five floppy formats is normal there and
-        // must not be reported as a risky, non-standard image.
-        const variableGeometryDOS = (this.dosType === 'MyDOS' || this.dosType === 'SpartaDOS');
+        // MyDOS, DOS II+/Extended 7.0 and SpartaDOS address any geometry up to
+        // 65535 sectors by design, so a sector count outside the five floppy
+        // formats is normal there and must not be reported as a risky image.
+        const variableGeometryDOS = (this.dosType === 'MyDOS' || this.dosType === 'SpartaDOS' ||
+            (this.dosType && this.dosType.startsWith('DOS II+/Ext')));
         const isCustomDensity = (this.atr.isCustomDensity || false) && !variableGeometryDOS;
         const isSizeNonStandard = hasSizeMismatch || isCustomDensity || isUnrealistic;
 

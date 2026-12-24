@@ -11,7 +11,36 @@ hash.
 
 ---
 
-## 2026-11-13
+## 2026-12-24
+
+### Added
+
+- Support for **DOS II+/Extended 7.0 (v1.5)** disk volumes (`FORMAT.XEX`,
+  707–65,535 sectors, 128 B and 256 B) and **RAM-CART D8:** (`RCFMT70.XEX`,
+  1–16 MB, 256 B):
+  - Automatic detection (`MyDOS.detectVariant`) distinguishing DOS II+/Ext 7.0
+    volumes (including after `IN#` boot installation) from classic DOS II+/D,
+    DOS 2.5, and MyDOS 4.5x without false positives.
+  - Proper handling of the odd 128 B VTOC sector span (`P = 2C - 3`, min. 5),
+    reserved sector 720 ($N \ge 720$), and reserved RAM-CART loader bank 0
+    (sectors 1–64 preserved during formatting).
+  - Full subdirectory support, New Disk creation options, toolbar formatting,
+    file naming (`D70` / `D8`), and bilingual documentation/manual entries.
+
+### Fixed
+
+- **Empty files on SpartaDOS disks**: a file of 0 bytes that still owns a sector
+  was exported, previewed, and packed into a ZIP as a whole sector of old data.
+  It is now empty. In 278 test images this affected 2 files.
+- **ATASCII directory**: the sector count of files of 10,000 sectors and more
+  lost its fifth digit (2407 instead of 24076).
+- **Preview of very large files**: opening the preview of a file of several
+  megabytes froze the browser for minutes. Only the part visible on screen is now
+  laid out, so a 6 MB file opens in about 2 seconds.
+
+---
+
+## 2026-11-13 — `07c28f4`
 
 ### Added
 

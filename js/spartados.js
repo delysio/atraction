@@ -314,7 +314,7 @@ class SpartaDOS {
     /**
      * Reads raw bytes of a file or directory by traversing its sector map
      * @param {number} sectorMapSector 
-     * @param {number} [byteLen] 
+     * @param {number} [byteLen] Length of the file; all of its sectors when omitted
      * @returns {Uint8Array}
      */
     readFileBytes(sectorMapSector, byteLen) {
@@ -327,7 +327,8 @@ class SpartaDOS {
             return secData;
         });
 
-        const targetLen = (byteLen !== undefined && byteLen > 0) ? Math.min(byteLen, totalBytes) : totalBytes;
+        // Zero is a length too: an empty file may still own a sector, full of old data
+        const targetLen = (byteLen !== undefined && byteLen >= 0) ? Math.min(byteLen, totalBytes) : totalBytes;
         const result = new Uint8Array(targetLen);
         let writeOff = 0;
 

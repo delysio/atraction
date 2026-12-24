@@ -12,11 +12,11 @@
 The application was built from the ground up in pure JavaScript (ES6+), HTML5, and CSS3, with zero external libraries or frameworks. All data processing is performed entirely client-side inside the user's web browser using direct binary manipulations on `Uint8Array` buffers. This ensures instantaneous responsiveness, complete privacy and data security, and full autonomy without reliance on remote servers.
 
 ### Key Features:
-- **Broad File System Support**: Atari DOS 2.0S, DOS 2.5, DOS II+/D, MyDOS 4.5x, SpartaDOS (SDFS), **LiteDOS-SE**, and **CP/M 2.2** in two variants — for the **Indus GT** drive and for the **Atari 1090** CP/M cartridge.
+- **Broad File System Support**: Atari DOS 2.0S, DOS 2.5, DOS II+/D, **DOS II+/Extended 7.0**, MyDOS 4.5x, SpartaDOS (SDFS), **LiteDOS-SE**, and **CP/M 2.2** in two variants — for the **Indus GT** drive and for the **Atari 1090** CP/M card.
 - **Support for ATR Images and Raw XFD Files**: Automatic detection and virtual handling of raw `.XFD` images (headerless sector dumps) with export back to clean raw XFD format.
 - **Support for All Standard Densities and Custom Geometries**: SD (Single Density), MD/ED (Medium/Enhanced Density), DD (Double Density), QD (Quad Density), DS/QD (720 KB), and fully customizable **Custom** geometries (arbitrary sector count, 128/256/512 B sectors, and configurable boot sector count).
 - **File Operations and ZIP Archiving**: Adding files, deleting files and empty subdirectories, renaming (ATASCII 8.3 / CP/M format), toggling file protection status (Lock/Unlock / Read-Only), single and bulk attribute editing (**P/H/A** for SpartaDOS SDFS, write-protection flag for other systems), and exporting individual files or entire directory trees into **ZIP** archives.
-- **Hierarchical Subdirectories**: Creating and navigating directory trees in MyDOS and SpartaDOS.
+- **Hierarchical Subdirectories**: Creating and navigating directory trees in MyDOS, DOS II+/Extended 7.0, and SpartaDOS.
 - **Advanced Content Viewer**: Integrated text viewer with ATASCII decoding and a Hex Viewer with real-time typeface toggle between **PC (UTF-8)** and authentic **ATASCII font**.
 - **Read-Only Safety Mode**: Thorough sector allocation consistency validation across all supported file systems — identifying corrupted bitmaps/allocation maps and safely reading damaged disks without risking data corruption. Validation rules were reconstructed from the ATIO library source code of the Altirra emulator.
 - **Built-in DOS Templates**: Automatic installation of boot sectors and system files (`DOS.SYS`, `DUP.SYS`) when creating new disks in standard densities — for Atari DOS 2.0S, Atari DOS 2.5, DOS II+/D, and MyDOS 4.5x. All template files are byte-for-byte identical to original disk images of each respective DOS.
@@ -102,6 +102,7 @@ The table below reflects `DiskManager.checkFormatSupport()` (equivalent to Altir
 | **Atari DOS 2.0S** | Yes | No | No | No | No | No (except standard SD geometry) |
 | **Atari DOS 2.5** | Yes | Yes | No | No | No | No (except standard SD/MD) |
 | **DOS II+/D** | Yes | Yes (VTOC2 in sec. 359) | Yes | No | No | Yes (720 or 1040 sec., 128/256 B, 3 boot) |
+| **DOS II+/Ext 7.0** | Yes | Yes | Yes | Yes | Yes | Yes (from 707 sec., 128/256 B, 3 boot, up to 65,535 sec.) |
 | **MyDOS 4.5x** | Yes | Yes | Yes | Yes | Yes | Yes (from 720 sec., 128/256 B, up to 65,535 sec.) |
 | **SpartaDOS (SDFS)** | Yes | Yes | Yes | Yes | Yes | Yes (from 16 sec., **128/256/512 B**, up to 65,535 sec.) |
 | **LiteDOS-SE** | – | – | – | – | – | New disk creation not supported — read/write/format existing images only |
@@ -122,7 +123,7 @@ Verification is enforced before creating an image. If an incompatible combinatio
 - **Sector Links**: The last 3 bytes of each sector store a link to the next sector (bytes `secSize-3` and `secSize-2`) and payload byte count (`secSize-1`).
 - **System File Installation**: Boot sectors and system files `DOS.SYS` (4,875 B) and `DUP.SYS` (5,126 B) are extracted verbatim from original Atari DOS 2.0S master disks.
 - **ATASCII Art and Special Directory Entries**:
-  - The directory reader permits arbitrary ATASCII characters (including graphics glyphs and box-drawing characters used for scene directory art, e.g., on demo disks such as `Sheol Side A.atr`).
+  - The directory reader permits arbitrary ATASCII characters (including graphics glyphs and box-drawing characters used for scene directory art on demo disks).
   - Entries with start sector `0` or length `0` are displayed faithfully according to disk content.
 - **Directory End Marker (`$00`)**:
   - A status byte of `$00` marks an **unallocated slot** and terminates the directory: DOS stops scanning and does not inspect subsequent slots or sectors. ATRaction behaves identically (`AtariDOS2.isDirectoryEnd`), matching Altirra's `ATDiskFSDOS2::LoadDirectory`.
@@ -142,17 +143,20 @@ Verification is enforced before creating an image. If an incompatible combinatio
 - **Directory**: Sectors 361–368 (flat directory in the base area).
 - **System File Installation**: ATRaction installs the SD or MD template depending on chosen density. Boot sectors (384 B) are **byte-for-byte identical** between SD and MD; however, `DOS.SYS` (4,625 B) differs across 43 bytes due to embedded geometry tables; `DUP.SYS` (5,126 B) is shared.
 
-#### 3. DOS II+/D (`DOS II+/D`)
-- **Target Densities**: SD (720 sectors, 128 B), MD (1040 sectors, 128 B), and DD (720 sectors, 256 B), created by Stefan Dorndorf.
-- **Detection in SD/DD**: In SD and DD, the VTOC of DOS II+/D is structurally identical to Atari DOS 2. Recognition relies on the **boot sector signature**: byte 0 of sector 1 equals `0xC4` coupled with signature startup code bytes (`38 B0` at offset 6–7), verified against period software disks (`_disks/Forever5.atr`).
+#### 3. DOS II+/D (`DOS II+/D`) and DOS II+/Extended 7.0 (`DOS II+/Ext 7.0`)
+- **DOS II+/D Target Densities**: SD (720 sectors, 128 B), MD (1040 sectors, 128 B), and DD (720 sectors, 256 B), created by Stefan Dorndorf.
+- **Detection in SD/DD**: In SD and DD, the VTOC of DOS II+/D is structurally identical to Atari DOS 2. Recognition relies on the **boot sector signature**: byte 0 of sector 1 equals `0xC4` coupled with signature startup code bytes (`38 B0` at offset 6–7), verified against period software disks.
 - **VTOC Structure in MD**:
   - Sector 360 contains type byte `0x03` and total usable sector count `1009`, mapping sectors 0..943.
   - Sector 359 acts as an auxiliary bitmap (VTOC2) managing sectors 944..1023 (10 bytes). **The highest addressable sector in DOS II+/D is 1023, identical to DOS 2.5** — on a 1040-sector image, the final 17 sectors are unmapped and excluded from validation. Sector 720 is reserved.
+- **DOS II+/Extended 7.0 (v1.5, Marcin Prusisz, 2026)**:
+  - Uses an extended MyDOS-compatible directory and subdirectory architecture across `707..65,535` sectors (`128 B` or `256 B`), as initialized by `FORMAT.XEX`, including hierarchical subdirectories (`MKDIR`, `RMDIR`, 64 entries per directory) and 10/16-bit sector links (`$42` / `$46`).
+  - **VTOC differences from classic MyDOS 4.5x**: Sector 720 is permanently reserved when present in geometry ($N \ge 720$); on 128 B disks, VTOC spans an **odd** number of sectors $P = 2C - 3$ (minimum $P = 5$, $C = \text{0x04}$); on 256 B disks, $P = C - 2$ (minimum $P = 2$, $C = \text{0x04}$). Usable sector count equals $F = N - P - 11 - I(N \ge 720)$. Volumes remain detectable even after running `IN#` (boot byte `$C4 $03 $00`).
 - **Directory**: Sectors 361–368.
 
 #### 4. MyDOS 4.5x (`MyDOS`)
 - **Target Densities**: All standard densities (SD 90K, MD 130K, DD 180K, QD 368K, DS/QD 720K), plus hard disks and RAMdisks up to 16 MB (up to 65,535 sectors, including custom geometries). Authored by Charles Marslett and Robert Puff (1988).
-- **VTOC Bitmap Model** *(verified on physical QD media `_disks/XL Digital.atr` and Altirra's `ATDiskFSDOS2::InitNew`)*:
+- **VTOC Bitmap Model** *(verified on physical QD media and Altirra's `ATDiskFSDOS2::InitNew`)*:
   - Allocation is represented as **one contiguous bitstream**: sector $N$ corresponds to bit $N$, starting from byte 10 of sector 360.
   - The bitstream is measured in 256-byte pages. Page 0 is sector 360 (up to 943 sectors fit in a single sector in SD, or one 256 B sector in DD). Additional pages decrement downward: sector 359, 358, etc.
   - Byte 0 of sector 360 (`vtocByte`) encodes page count + 2: `0x02` for disks up to 943/1023 sectors (1 VTOC sector), `0x03` up to ~1,968 sectors, `0x04` for larger disks (e.g. DS/QD 2880 sectors → 2 VTOC sectors). On large hard disks, this value reaches up to `0x23` (35 pages / 33 VTOC sectors for 16 MB).
@@ -204,7 +208,7 @@ Verification is enforced before creating an image. If an incompatible combinatio
 - **Detection**: Recognized either by the boot signature `$F3 $22 $55 $7F` in sector 1 (matching Altirra's `ATDiskMountImage`) or by directory structural analysis.
 
 #### 8. CP/M 2.2 for Atari 1090 (`CP/M 2.2 (Atari 1090)`)
-- **Target Densities**: 128-byte sector disks (SD 720 or MD 1040 sectors) for the Atari 1090 expansion system with CP/M cartridge. Operates **without byte inversion** — data is stored directly.
+- **Target Densities**: 128-byte sector disks (SD 720 or MD 1040 sectors) for the Atari 1090 expansion system with CP/M card. Operates **without byte inversion** — data is stored directly.
 - **Geometry Source**: Parameters originate from the DPB table in the card's BIOS: `SPT = 26`, `BSH = 3`, `BLM = 7`, `EXM = 0`, `DSM = 118`, `DRM = 63`, `AL0 = $C0`, `CKS = 16`, `OFF = 3`. No sector translation/interleave table is used (linear 1:1 mapping).
 - **Structure**:
   - Sectors 1–78 form the system track area (3 tracks of 26 records).
@@ -301,7 +305,7 @@ The header checkbox selects/deselects all **visible** rows in the active folder 
    - `MyDOS 4.5x` — *Recommended when subdirectory trees are required*.
    - `Sparta DOS` — *Advanced SDFS environment supporting 512 B sectors*.
    - `CP/M 2.2 (Indus GT - DD 180 KB)` — *For Indus GT CP/M drives*.
-   - `CP/M 2.2 (Atari 1090 - SD / MD)` — *For Atari 1090 CP/M cartridge*.
+   - `CP/M 2.2 (Atari 1090 - SD / MD)` — *For Atari 1090 CP/M card*.
    - `None (Unformatted)` — *Raw blank disk container*.
 3. Choose **Density & Disk Size**:
    - `SD` (90 KB), `MD` (130 KB), `DD` (180 KB), `QD` (368 KB), `720K` (720 KB), or **`Custom`**.
@@ -416,6 +420,12 @@ Source code from Altirra's **ATIO** library (`diskfs.cpp`, `diskfsdos2.cpp`, `di
 - **Website:** [http://www.mr-atari.com/](http://www.mr-atari.com/)
 
 **LiteDOS-SE** support — cluster allocation maps, two-cluster VTOC geometry, variant detection (Classic LiteDOS-SE and LiteDOS 2.x), and directory entry formats — is based on the technical documentation of the LiteDOS-SE user manual.
+
+### Marcin Prusisz – DOS II+/Extended 7.0
+- **Author:** Marcin Prusisz *(based on **DOS II/+** by Stefan Dorndorf)*
+- **Project:** DOS II+/Extended 7.0 (v1.5) – extended disk operating system for Atari XL/XE
+
+Support for **DOS II+/Extended 7.0** — VTOC geometry calculations, odd VTOC sector counts on 128 B volumes, reservation of sector 720, compatibility with `FORMAT.XEX` and `IN#` boot sectors, and distinction from classic DOS II+/D and MyDOS 4.5x — is based on the technical specifications and architecture notes in the official *DOS II+/Extended 7.0 v1.5 User Manual* (2026).
 
 ---
 

@@ -12,11 +12,11 @@
 Aplikacja została zaprojektowana od podstaw w czystym języku JavaScript (ES6+), HTML5 oraz CSS3, bez wykorzystywania zewnętrznych bibliotek czy frameworków. Całe przetwarzanie odbywa się lokalnie w przeglądarce internetowej użytkownika za pomocą manipulacji buforami binarnymi `Uint8Array`, co gwarantuje natychmiastowe działanie, pełne bezpieczeństwo danych oraz niezależność od serwerów zewnętrznych.
 
 ### Kluczowe cechy aplikacji:
-- **Obsługa wielu systemów plików**: Atari DOS 2.0S, DOS 2.5, DOS II+/D, MyDOS 4.5x, SpartaDOS (SDFS), **LiteDOS-SE** oraz **CP/M 2.2** w dwóch wariantach – dla stacji **Indus GT** i dla karty CP/M urządzenia **Atari 1090**.
+- **Obsługa wielu systemów plików**: Atari DOS 2.0S, DOS 2.5, DOS II+/D, **DOS II+/Extended 7.0**, MyDOS 4.5x, SpartaDOS (SDFS), **LiteDOS-SE** oraz **CP/M 2.2** w dwóch wariantach – dla stacji **Indus GT** i dla karty CP/M urządzenia **Atari 1090**.
 - **Obsługa obrazów ATR oraz surowych plików XFD**: Wykrywanie i wirtualne pakowanie surowych obrazów `.XFD` (bez nagłówka ATR) z eksportem do czystego formatu XFD.
 - **Obsługa wszystkich gęstości dysków oraz geometrii niestandardowej**: SD (Single Density), MD/ED (Medium/Enhanced Density), DD (Double Density), QD (Quad Density), DS/QD (720 KB) oraz dowolna geometria **Niestandardowa** (własna liczba sektorów, sektory 128/256/512 B, własna liczba sektorów startowych).
 - **Operacje na plikach i archiwach ZIP**: Dodawanie plików, usuwanie plików i pustych podkatalogów, zmiana nazwy (format 8.3 ATASCII / CP/M), zmiana statusu blokady (Lock/Unlock / Read-Only), pojedyncza i zbiorcza edycja atrybutów (**P/H/A** dla SpartaDOS SDFS oraz ochrona przed zapisem w pozostałych systemach), a także eksport pojedynczych plików lub całych zaznaczonych drzew katalogów do archiwum **ZIP**.
-- **Obsługa podkatalogów**: Tworzenie i nawigacja po strukturze drzewiastej dla systemów MyDOS i SpartaDOS.
+- **Obsługa podkatalogów**: Tworzenie i nawigacja po strukturze drzewiastej dla systemów MyDOS, DOS II+/Extended 7.0 i SpartaDOS.
 - **Zaawansowany podgląd treści**: Zintegrowany podgląd tekstowy z dekodowaniem ATASCII oraz Hex Viewer z możliwością przełączania czcionki pomiędzy **PC (UTF-8)** a **ATASCII**.
 - **Tryb tylko do odczytu (Read-Only)**: Zaawansowana walidacja spójności alokacji sektorów dla wszystkich sześciu systemów plików – wykrywanie błędnych bitmap/map alokacji oraz bezpieczny odczyt uszkodzonych struktur. Reguły walidacji zostały odtworzone na podstawie kodu źródłowego biblioteki ATIO emulatora Altirra.
 - **Zintegrowany pakiet szablonów DOS**: Automatyczna instalacja sektorów rozruchowych oraz plików systemowych (`DOS.SYS`, `DUP.SYS`) podczas tworzenia nowych dysków w standardowych gęstościach – dla Atari DOS 2.0S, Atari DOS 2.5, DOS II+/D oraz MyDOS 4.5x. Wszystkie pliki szablonów są bajt w bajt identyczne z oryginalnymi obrazami danego systemu DOS.
@@ -102,6 +102,7 @@ Poniższa tabela odtwarza logikę `DiskManager.checkFormatSupport()` (odpowiedni
 | **Atari DOS 2.0S** | Tak | Nie | Nie | Nie | Nie | Nie (poza opcją SD) |
 | **Atari DOS 2.5** | Tak | Tak | Nie | Nie | Nie | Nie (poza opcjami SD/MD) |
 | **DOS II+/D** | Tak | Tak (VTOC2 w sek. 359) | Tak | Nie | Nie | Tak (720 lub 1040 sekt., 128/256 B, 3 boot) |
+| **DOS II+/Ext 7.0** | Tak | Tak | Tak | Tak | Tak | Tak (od 707 sekt., 128/256 B, 3 boot, do 65535 sekt.) |
 | **MyDOS 4.5x** | Tak | Tak | Tak | Tak | Tak | Tak (od 720 sekt., 128/256 B, do 65535 sekt.) |
 | **SpartaDOS (SDFS)** | Tak | Tak | Tak | Tak | Tak | Tak (od 16 sekt., **128/256/512 B**, do 65535 sekt.) |
 | **LiteDOS-SE** | – | – | – | – | – | Brak wsparcia tworzenia nowych obrazów – wyłącznie odczyt/zapis/formatowanie istniejących dysków |
@@ -122,11 +123,11 @@ Weryfikacja odbywa się przed utworzeniem obrazu, zarówno dla geometrii niestan
 - **Łańcuch sektorów**: Ostatnie 3 bajty każdego sektora pliku zawierają odnośnik do następnego sektora (bajt `secSize-3` i `secSize-2`) oraz długość danych w sektorze (`secSize-1`).
 - **Instalacja plików systemowych**: Sektory startowe oraz pliki `DOS.SYS` (4875 B) i `DUP.SYS` (5126 B) instalowane przy tworzeniu nowego dysku są wyekstrahowane bajt w bajt z oryginalnego obrazu Atari DOS 2.0S i zweryfikowane testem porównującym je z dyskiem referencyjnym.
 - **Obsługa ASCII Art oraz Wpisów Specjalnych**:
-  - Silnik odczytu katalogów w ATRaction zezwala na dowolne znaki ATASCII (w tym symbole graficzne, znaki ramek scene'owych oraz znaki kontrolne używane do tworzenia rysunków ASCII Art w strukturalnym spisie plików, np. na dyskach demonstracyjnych takich jak `Sheol Side A.atr`).
+  - Silnik odczytu katalogów w ATRaction zezwala na dowolne znaki ATASCII (w tym symbole graficzne, znaki ramek scene'owych oraz znaki kontrolne używane do tworzenia rysunków ASCII Art w strukturalnym spisie plików na dyskach demonstracyjnych).
   - Wpisy o sektorze startowym `0` lub długości `0` są akceptowane i wyświetlane w spisie plików zgodnie z zawartością dysku.
 - **Koniec Katalogu (znacznik `$00`)**:
   - Bajt statusu `$00` oznacza pozycję **nigdy nieużywaną** i jest jednocześnie końcem katalogu: DOS przerywa na niej przeglądanie i nie zagląda do dalszych pozycji ani sektorów katalogowych. ATRaction robi to samo (`AtariDOS2.isDirectoryEnd`), zgodnie z `ATDiskFSDOS2::LoadDirectory` w Altirrze.
-  - Ma to znaczenie na dysku przepisanym mniejszą liczbą plików niż miał wcześniej. Wpisy za znacznikiem przetrwają z całkowicie poprawnymi statusami, ale opisują poprzednią zawartość, a wskazywane przez nie sektory należą już do innych plików. Wyświetlenie ich byłoby mylące, odczyt zwróciłby cudze dane, a skasowanie zwolniłoby w bitmapie VTOC sektory używane przez działający plik. Walidacja alokacji tego nie wychwyci, bo te sektory są poprawnie oznaczone jako zajęte – przez swoich rzeczywistych właścicieli. Obrazem referencyjnym jest `_disks/MCP.atr`.
+  - Ma to znaczenie na dysku przepisanym mniejszą liczbą plików niż miał wcześniej. Wpisy za znacznikiem przetrwają z całkowicie poprawnymi statusami, ale opisują poprzednią zawartość, a wskazywane przez nie sektory należą już do innych plików. Wyświetlenie ich byłoby mylące, odczyt zwróciłby cudze dane, a skasowanie zwolniłoby w bitmapie VTOC sektory używane przez działający plik. Walidacja alokacji tego nie wychwyci, bo te sektory są poprawnie oznaczone jako zajęte – przez swoich rzeczywistych właścicieli.
   - Wpis **skasowany** (`$80`) niczego nie kończy – jest pomijany, a katalog biegnie dalej. Nowy plik zajmuje pierwszy slot skasowany lub slot samego znacznika, dzięki czemu katalog pozostaje ciągły.
   - Zapisanie pliku w slocie znacznika przesuwa koniec katalogu o pozycję dalej i **odsłania** wpis leżący tuż za nim. Prawdziwy DOS zachowuje się identycznie – to cecha formatu, nie usterka.
   - Reguła obowiązuje osobno w każdym katalogu: podkatalog MyDOS ma własny znacznik i kończy się niezależnie od katalogu głównego.
@@ -144,24 +145,27 @@ Weryfikacja odbywa się przed utworzeniem obrazu, zarówno dla geometrii niestan
 - **Katalog**: Sektory 361–368 (płaski katalog w obszarze podstawowym).
 - **Instalacja plików systemowych**: Aplikacja instaluje wariant SD lub MD zależnie od wybranej gęstości. Sektory startowe (384 B) są **identyczne bajt w bajt** dla obu wariantów – zweryfikowane porównaniem dysków referencyjnych – natomiast plik `DOS.SYS` (4625 B) różni się między wariantami na 43 bajtach (osadzona tabela zależna od geometrii dysku); `DUP.SYS` (5126 B) jest wspólny dla obu.
 
-#### 3. DOS II+/D (`DOS II+/D`)
-- **Przeznaczenie**: Gęstości SD (720 sektorów 128 B), MD (1040 sektorów 128 B) oraz DD (720 sektorów 256 B). Autorstwa Stefana Dorndorfa.
-- **Rozpoznawanie w SD/DD**: VTOC DOS II+/D w gęstościach SD i DD jest niemożliwy do odróżnienia od klasycznego DOS 2 (ten sam bajt typu `0x02`, ta sama liczba `707`). System jest w tym wypadku rozpoznawany po **sygnaturze bloku rozruchowego**: bajt 0 sektora 1 równy `0xC4` w połączeniu z charakterystycznym fragmentem kodu startowego (`38 B0` pod offsetem 6–7). Sygnatura ta została zweryfikowana na niezależnym dysku z epoki (`_disks/Forever5.atr`).
+#### 3. DOS II+/D (`DOS II+/D`) oraz DOS II+/Extended 7.0 (`DOS II+/Ext 7.0`)
+- **Przeznaczenie DOS II+/D**: Gęstości SD (720 sektorów 128 B), MD (1040 sektorów 128 B) oraz DD (720 sektorów 256 B). Autorstwa Stefana Dorndorfa.
+- **Rozpoznawanie w SD/DD**: VTOC DOS II+/D w gęstościach SD i DD jest niemożliwy do odróżnienia od klasycznego DOS 2 (ten sam bajt typu `0x02`, ta sama liczba `707`). System jest w tym wypadku rozpoznawany po **sygnaturze bloku rozruchowego**: bajt 0 sektora 1 równy `0xC4` w połączeniu z charakterystycznym fragmentem kodu startowego (`38 B0` pod offsetem 6–7). Sygnatura ta została zweryfikowana na niezależnych dyskach z epoki.
 - **Struktura VTOC w MD**:
   - Sektor 360 zawiera bajt typu `0x03` oraz całkowitą liczbę sektorów danych `1009`. Przechowuje mapę sektorów 0..943.
   - Sektor 359 służy jako pomocnicza mapa bitowa (VTOC2) przechowująca status sektorów 944..1023 (10 bajtów mapy). **Najwyższym adresowalnym sektorem DOS II+/D jest zatem 1023, tak samo jak w DOS 2.5** – na obrazie 1040-sektorowym ostatnie 17 sektorów nie ma bitu w żadnej mapie i jest pomijanych przy weryfikacji alokacji (inaczej każdy taki dysk, łącznie ze świeżo sformatowanym, zgłaszałby 17 fałszywie zagubionych sektorów). Sektor 720 jest zarezerwowany również w tym systemie.
+- **DOS II+/Extended 7.0 (v1.5, Marcin Prusisz, 2026)**:
+  - Rozszerzenie wykorzystujące strukturę katalogów i podkatalogów zgodną z MyDOS na wolumenach `707..65 535` sektorów (`128 B` lub `256 B`), inicjalizowanych przez `FORMAT.XEX` (podkatalogi do 64 pozycji, 10/16-bitowe łańcuchy sektorów `$42` / `$46`).
+  - **Różnice względem klasycznego MyDOS 4.5x**: Sektor 720 pozostaje trwale zarezerwowany, jeśli istnieje w geometrii ($N \ge 720$); dla dysków 128 B liczba sektorów VTOC jest **nieparzysta**: $P = 2C - 3$ (min. $P = 5$, $C = \text{0x04}$); dla dysków 256 B: $P = C - 2$ (min. $P = 2$, $C = \text{0x04}$). Liczba sektorów użytkowych wynosi $F = N - P - 11 - I(N \ge 720)$. Wolumeny zachowują rozpoznawalność także po instalacji sektora rozruchowego `IN#` (`$C4 $03 $00`).
 - **Katalog**: Sektory 361–368.
 
 #### 4. MyDOS 4.5x (`MyDOS`)
 - **Przeznaczenie**: Wszystkie gęstości dyskietek (SD 90K, MD 130K, DD 180K, QD 368K, DS/QD 720K) oraz dyski twarde i RAMdyski o pojemności do 16 MB (do 65535 sektorów, także w geometrii niestandardowej). Autorstwa Charlesa Marsletta i Roberta Puffa (1988).
-- **Model Bitmapy VTOC** *(zweryfikowany na rzeczywistym dysku QD `_disks/XL Digital.atr` oraz na kodzie źródłowym `ATDiskFSDOS2::InitNew` z biblioteki ATIO Altirry)*:
+- **Model Bitmapy VTOC** *(zweryfikowany na rzeczywistym dysku QD oraz na kodzie źródłowym `ATDiskFSDOS2::InitNew` z biblioteki ATIO Altirry)*:
   - Bitmapa alokacji jest **jednym ciągłym strumieniem bitów**: bit sektora $N$ znajduje się pod bitem $N$, licząc od bajtu 10 sektora 360.
   - Strumień jest mierzony w 256-bajtowych "stronach". Pierwsza strona to sektor 360 (do 943 sektorów mieści się w jednej stronie – 128 B w gęstości pojedynczej, w podwójnej cała strona to jeden sektor). Dodatkowe strony dopisywane są w dół: sektor 359, 358, itd. – w gęstości pojedynczej po dwa sparowane sektory na stronę, w podwójnej po jednym.
   - Bajt 0 sektora 360 (`vtocByte`) koduje liczbę stron + 2: `0x02` dla dysków do 943/1023 sektorów (1 sektor VTOC), `0x03` dla dysków do ok. 1968 sektorów, `0x04` dla większych (np. DS/QD 2880 sektorów → 2 sektory VTOC). **Na dyskach twardych wartość ta wykracza daleko poza zakres 2–5 typowy dla DOS 2** – pełny obraz 16 MB (65535 sektorów po 256 B) daje 33 strony bitmapy, czyli `vtocByte` = `0x23` (35) i 33 sektory VTOC (360 w dół do 328). Detekcja systemu plików akceptuje więc każdą wartość, której VTOC mieści się jeszcze pomiędzy sektorami startowymi a katalogiem głównym; wartość powyżej `0x05` jest sama w sobie sygnaturą MyDOS, ponieważ DOS 2 nigdy nie zapisuje wielostronicowego VTOC-a.
   - Pole `total` (bajty 1–2 VTOC) przechowuje liczbę *użytecznych sektorów danych* (fizyczna liczba sektorów minus 3 rozruchowe, minus sektory VTOC, minus 8 sektorów katalogu głównego) – nie fizyczny rozmiar dysku.
 - **Rozszerzone Numery Sektorów**: Dyski powyżej 943 sektorów nie mieszczą numeru sektora w 10-bitowym łączu klasycznego DOS 2, dlatego MyDOS przełącza się na pełne 16-bitowe numery sektorów (bit `0x04` flagi wpisu katalogowego, wartość flagi `0x46` zamiast `0x42`).
 - **Struktura Podkatalogów**:
-  - Katalog główny (Root Directory) oraz każdy podkatalog zajmują dedykowany blok **8 kolejnych, sąsiadujących sektorów**, mieszcząc do **64 plików lub podkatalogów** (8 wpisów na sektor katalogowy, również w gęstości podwójnej).
+  - Katalog główny (Root Directory) oraz każdy podkatalog zajmują osobny blok **8 kolejnych, sąsiadujących sektorów**, mieszcząc do **64 plików lub podkatalogów** (8 wpisów na sektor katalogowy, również w gęstości podwójnej).
   - Brak sztywnego limitu liczby podkatalogów na dysku (ograniczeniem jest jedynie pojemność dysku i bufor pamięci programu) – pojedyncza dyskietka może zawierać setki plików ułożonych w głębokie drzewa.
   - Wpis katalogowy posiadający bit `0x10` w fladze statusu oznaczony jest jako podkatalog.
   - Ścieżki podkatalogów w MyDOS mogą być rozdzielane znakiem dwukropka `:` lub znakiem większości `>` (np. `BAS:GRAPHIC1` lub `BAS>GRAPHIC1`).
@@ -413,7 +417,7 @@ Komputery Atari 8-bit używają własnego standardu kodowania znaków zwanego **
 
 ---
 
-## 6. Dedykowana Pigułka Aktywnego Obrazu ATR i Organizacja Interfejsu
+## 6. Pigułka Aktywnego Obrazu ATR i Organizacja Interfejsu
 
 Interfejs aplikacji zawiera szereg rozwiązań poprawiających przejrzystość i ergonomię pracy:
 - **Pigułka z Nazwą Obrazu ATR**: Centralnie umieszczona etykieta z nazwą aktywnego pliku `.ATR` w nagłówku aplikacji, zawierająca ikonę dyskietki, etykietę oraz nazwę otwartego obrazu. Po wczytaniu pliku przybiera bursztynowe wykończenie w stylistyce serwisu Atari.
@@ -450,6 +454,13 @@ Kod źródłowy biblioteki **ATIO** emulatora Altirra (`diskfs.cpp`, `diskfsdos2
 - **Strona projektu:** [http://www.mr-atari.com/](http://www.mr-atari.com/)
 
 Obsługa systemu **LiteDOS-SE** – klastrowa mapa alokacji, geometria dwuklastrowego obszaru VTOC i katalogu, rozpoznawanie wariantów klasycznego LiteDOS-SE oraz LiteDOS 2.x, a także format wpisów katalogowych – opiera się na sekcji technicznej instrukcji użytkownika LiteDOS-SE.
+
+### Marcin Prusisz – DOS II+/Extended 7.0
+
+- **Autor:** Marcin Prusisz *(na bazie systemu **DOS II/+** Stefana Dorndorfa)*
+- **Projekt:** DOS II+/Extended 7.0 (v1.5) – rozszerzony system dyskowy dla Atari XL/XE
+
+Obsługa systemu **DOS II+/Extended 7.0** – wyznaczanie geometrii bitmapy VTOC, nieparzysta liczba sektorów VTOC dla nośników 128 B, rezerwacja sektora 720, obsługa wolumenów z `FORMAT.XEX` oraz sektorów rozruchowych `IN#`, a także odróżnianie od klasycznego DOS II+/D i MyDOS 4.5x – opiera się na specyfikacji technicznej oraz opisie architektury zawartych w oficjalnej instrukcji użytkownika *DOS II+/Extended 7.0 (Wydanie 1.5, 2026)*.
 
 ---
 

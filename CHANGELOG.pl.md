@@ -11,7 +11,38 @@ commita.
 
 ---
 
-## 2026-11-13
+## 2026-12-24
+
+### Dodane
+
+- Obsługa wolumenów **DOS II+/Extended 7.0 (v1.5)** (`FORMAT.XEX`,
+  707–65 535 sektorów, 128 B oraz 256 B) i modułów **RAM-CART D8:**
+  (`RCFMT70.XEX`, 1–16 MB, 256 B):
+  - Automatyczne wykrywanie (`MyDOS.detectVariant`) odróżniające wolumeny
+    DOS II+/Ext 7.0 (także po instalacji rozruchowej `IN#`) od klasycznych
+    formatów DOS II+/D, DOS 2.5 i MyDOS 4.5x bez kolizji.
+  - Prawidłowa obsługa nieparzystej liczby sektorów VTOC w 128 B (`P = 2C - 3`,
+    min. 5), rezerwacji sektora 720 ($N \ge 720$) oraz banku 0 loadera
+    RAM-CART (sektory 1–64 zachowywane podczas formatowania).
+  - Pełna obsługa podkatalogów, tworzenie nowych obrazów, formatowanie z paska
+    narzędzi, nazewnictwo eksportu (`D70` / `D8`) oraz aktualizacja dokumentacji
+    i wbudowanej instrukcji (PL/EN).
+
+### Poprawione
+
+- **Puste pliki na dyskach SpartaDOS**: plik o długości 0 bajtów, który ma
+  jednak przydzielony sektor, był eksportowany, pokazywany w podglądzie i
+  pakowany do ZIP jako cały sektor starych danych. Teraz jest pusty. Na 278
+  obrazach testowych dotyczyło to 2 plików.
+- **Katalog ATASCII**: liczba sektorów plików od 10 000 sektorów traciła piątą
+  cyfrę (2407 zamiast 24076).
+- **Podgląd bardzo dużych plików**: otwarcie podglądu pliku o wielkości kilku
+  megabajtów zawieszało przeglądarkę na wiele minut. Teraz układana jest tylko
+  część widoczna na ekranie, więc plik 6 MB otwiera się w około 2 sekundy.
+
+---
+
+## 2026-11-13 — `07c28f4`
 
 ### Dodane
 
